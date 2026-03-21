@@ -1,15 +1,17 @@
+import os
 from app import create_app
 from app.extensions import db
 from app.models import User
 from werkzeug.security import generate_password_hash
 
+# Create the app instance
 app = create_app()
 
 with app.app_context():
-    # Creates the 'users', 'vehicles', and 'trips' tables
+    # Step 1: Create all tables (Users, Vehicles, Trips) in PostgreSQL
     db.create_all()
     
-    # Create the default login if it doesn't exist
+    # Step 2: Create a default Admin user so the client can log in immediately
     if not User.query.filter_by(username='admin').first():
         admin = User(
             username='admin',
@@ -18,6 +20,6 @@ with app.app_context():
         )
         db.session.add(admin)
         db.session.commit()
-        print("Tables created and Admin user added!")
+        print(">>> Database initialized: Tables created and Admin user added!")
     else:
-        print("Tables already exist.")
+        print(">>> Database check: Tables already exist. No changes made.")
