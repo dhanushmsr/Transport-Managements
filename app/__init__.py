@@ -5,7 +5,7 @@ from flask import Flask
 from app.extensions import db, login_manager 
 
 def create_app(config_key=None):
-    # Explicitly setting folders for local and AWS deployment reliability
+    # Explicitly setting folders for local and AWS/Render deployment reliability
     app = Flask(__name__, 
                 template_folder='templates', 
                 static_folder='static')
@@ -19,18 +19,30 @@ def create_app(config_key=None):
     
     app.config.from_object(config_dict[config_key])
 
+    # --- RENDER/PRODUCTION DATABASE OVERRIDE ---
+    # Render provides 'DATABASE_URL'. We ensure it uses 'postgresql://' 
+    # as SQLAlchemy no longer supports the 'postgres://' prefix.
+    database_url = os.environ.get('DATABASE_URL')
+    if database_url:
+        if database_url.startswith("postgres://"):
+            database_url = database_url.replace("postgres://", "postgresql://", 1)
+        app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    
+    # Ensure Secret Key is pulled from environment in production
+    if os.environ.get('SECRET_KEY'):
+        app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY')
+
     # --- INITIALIZE EXTENSIONS ---
     db.init_app(app)
     login_manager.init_app(app)
     
     # Security Configuration
-    # 'main.login' points to the login function inside the 'main' blueprint
     login_manager.login_view = 'main.login' 
     login_manager.login_message_category = 'info'
 
     # --- REGISTER BLUEPRINTS ---
     with app.app_context():
-        # This will now look specifically for the file app/routes.py
+        # This looks specifically for the file app/routes.py
         from app.routes import main_bp
         app.register_blueprint(main_bp)
 
@@ -47,7 +59,6 @@ def create_app(config_key=None):
     @login_manager.user_loader
     def load_user(user_id):
         from app.models import User
-        # Using session.get() for SQLAlchemy 2.0 stability
         try:
             return db.session.get(User, int(user_id))
         except (ValueError, TypeError):
