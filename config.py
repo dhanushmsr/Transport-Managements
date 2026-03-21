@@ -38,5 +38,6 @@ class ProductionConfig(Config):
 # Dictionary to select the environment
 config_dict = {
     'dev': DevelopmentConfig,
-    'prod': ProductionConfig
+    'prod': ProductionConfig,
+    'production': ProductionConfig
 }
