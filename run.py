@@ -61,4 +61,4 @@ if __name__ == '__main__':
     # Start the server
     # host='0.0.0.0' allows access from other devices on the same network
     print("\nStarting TN Transport Management System on http://127.0.0.1:5000")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000)
