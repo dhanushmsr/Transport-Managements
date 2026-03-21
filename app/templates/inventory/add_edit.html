@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.list_vehicles') }}">Fleet Master</a></li>
+                    <li class="breadcrumb-item active">{% if vehicle %}Edit Vehicle{% else %}Register New Vehicle{% endif %}</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-truck me-2"></i>
+                        {% if vehicle %} Edit Details: {{ vehicle.vehicle_no }} {% else %} New Vehicle Registration {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Vehicle Number</label>
+                                <input type="text" name="vehicle_no" class="form-control" 
+                                       placeholder="e.g. TN-01-AB-1234" 
+                                       value="{{ vehicle.vehicle_no if vehicle else '' }}" 
+                                       {% if vehicle %}readonly{% endif %} required>
+                                <div class="form-text text-muted small">Once registered, the number cannot be changed.</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Model / Type</label>
+                                <select name="model_type" class="form-select" required>
+                                    <option value="" disabled selected>Select Model</option>
+                                    {% for model in ['Xylo', 'Tavera', 'Innova', 'Swift', 'Ertiga', 'Bolero'] %}
+                                        <option value="{{ model }}" {% if vehicle and vehicle.model_type == model %}selected{% endif %}>{{ model }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Driver Name</label>
+                                <input type="text" name="driver_name" class="form-control" 
+                                       placeholder="Enter name" 
+                                       value="{{ vehicle.driver_name if vehicle else '' }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Driver Phone</label>
+                                <input type="tel" name="driver_phone" class="form-control" 
+                                       placeholder="98765 43210" 
+                                       value="{{ vehicle.driver_phone if vehicle else '' }}" required>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="text-primary mb-3"><i class="fas fa-shield-alt me-2"></i>TN Compliance & Expiry Dates</h6>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold text-danger">FC Expiry Date</label>
+                                <input type="date" name="fc_expiry" class="form-control" 
+                                       value="{{ vehicle.fc_expiry.strftime('%Y-%m-%d') if vehicle else '' }}" required>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold text-danger">Insurance Expiry Date</label>
+                                <input type="date" name="insurance_expiry" class="form-control" 
+                                       value="{{ vehicle.insurance_expiry.strftime('%Y-%m-%d') if vehicle else '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="s_guard" id="s_guard" 
+                                       {% if not vehicle or vehicle.s_guard_fitted %}checked{% endif %}>
+                                <label class="form-check-label" for="s_guard">Speed Governor (S-Guard) Fitted</label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('main.list_vehicles') }}" class="btn btn-light me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                {% if vehicle %} Update Vehicle {% else %} Save Vehicle {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

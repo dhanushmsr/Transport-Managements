@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h4">
+            <i class="fas fa-truck-moving me-2 text-primary"></i> Fleet Master Management
+        </h2>
+        <a href="{{ url_for('main.add_vehicle') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-1"></i> Register New Vehicle
+        </a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body py-3">
+                    <h6 class="text-muted small text-uppercase mb-1">Total Fleet</h6>
+                    <h4 class="mb-0">{{ vehicles|length }} Vehicles</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Vehicle Number</th>
+                            <th>Model / Type</th>
+                            <th>Driver Details</th>
+                            <th>FC Expiry</th>
+                            <th>Insurance Expiry</th>
+                            <th>S-Guard</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vehicle in vehicles %}
+                        <tr>
+                            <td>
+                                <span class="fw-bold text-primary">{{ vehicle.vehicle_no }}</span>
+                            </td>
+                            <td><span class="badge bg-secondary">{{ vehicle.model_type }}</span></td>
+                            <td>
+                                <div class="fw-bold">{{ vehicle.driver_name }}</div>
+                                <div class="small text-muted"><i class="fas fa-phone-alt me-1"></i>{{ vehicle.driver_phone }}</div>
+                            </td>
+                            <td>
+                                <span class="{% if vehicle.fc_expiry <= today %}text-danger fw-bold{% endif %}">
+                                    {{ vehicle.fc_expiry.strftime('%d-%m-%Y') }}
+                                </span>
+                                {% if vehicle.fc_expiry <= today %}
+                                    <i class="fas fa-exclamation-triangle text-danger ms-1" title="Expired!"></i>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="{% if vehicle.insurance_expiry <= today %}text-danger fw-bold{% endif %}">
+                                    {{ vehicle.insurance_expiry.strftime('%d-%m-%Y') }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if vehicle.s_guard_fitted %}
+                                    <span class="text-success"><i class="fas fa-check-circle me-1"></i>Fitted</span>
+                                {% else %}
+                                    <span class="text-warning"><i class="fas fa-times-circle me-1"></i>Missing</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ url_for('main.edit_vehicle', id=vehicle.id) }}" class="btn btn-sm btn-outline-dark">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if not vehicles %}
+            <div class="text-center py-5">
+                <i class="fas fa-truck-pickup fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Your fleet master is currently empty.</p>
+                <a href="{{ url_for('main.add_vehicle') }}" class="btn btn-primary btn-sm">Add Your First Vehicle</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
