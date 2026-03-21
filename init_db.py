@@ -6,10 +6,10 @@ from werkzeug.security import generate_password_hash
 app = create_app()
 
 with app.app_context():
-    # Create all tables in Postgres
+    # Creates the 'users', 'vehicles', and 'trips' tables
     db.create_all()
     
-    # Create a default Admin user so you can log in immediately
+    # Create the default login if it doesn't exist
     if not User.query.filter_by(username='admin').first():
         admin = User(
             username='admin',
@@ -18,6 +18,6 @@ with app.app_context():
         )
         db.session.add(admin)
         db.session.commit()
-        print("Database initialized and Admin user created!")
+        print("Tables created and Admin user added!")
     else:
-        print("Database already initialized.")
+        print("Tables already exist.")
