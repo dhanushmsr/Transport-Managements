@@ -53,12 +53,10 @@ def seed_database():
 
         db.session.commit()
         print(">>> Database seeding complete.")
-
-if __name__ == '__main__':
-    # Initialize DB and Seed data before starting the server
-    seed_database()
     
-    # Start the server
-    # host='0.0.0.0' allows access from other devices on the same network
-    print("\nStarting TN Transport Management System on http://127.0.0.1:5000")
-    app.run(host='0.0.0.0', port=5000)
+   
+    if __name__ == "__main__":
+        seed_database()
+    # This part is for local testing, but Render uses the 'app' above
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host='0.0.0.0', port=port)
