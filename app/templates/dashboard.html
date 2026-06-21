@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="h4 text-gray-800">
+                <i class="fas fa-tachometer-alt me-2"></i>Management Overview - {{ today.strftime('%B %Y') }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Revenue</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "{:,.2f}".format(stats.revenue) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-coins fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Collected</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "{:,.2f}".format(stats.received) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Pending (Unpaid)</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">₹{{ "{:,.2f}".format(stats.pending) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Active Fleet</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_vehicles }} Vehicles</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-truck fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4 border-0">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-bell me-2 text-danger"></i>Critical Compliance Alerts
+                    </h6>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% if not fc_alerts and not insurance_alerts %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                            <p class="text-success">All vehicles are compliant!</p>
+                        </div>
+                    {% endif %}
+
+                    {% for vehicle in fc_alerts %}
+                    <div class="alert alert-warning border-left-danger d-flex justify-content-between align-items-center shadow-sm">
+                        <div>
+                            <strong class="text-dark">{{ vehicle.vehicle_no }}</strong><br>
+                            <small class="text-muted">FC Expiry: {{ vehicle.fc_expiry.strftime('%d-%m-%Y') }}</small>
+                        </div>
+                        <span class="badge bg-danger">FC Due</span>
+                    </div>
+                    {% endfor %}
+
+                    {% for vehicle in insurance_alerts %}
+                    <div class="alert alert-info border-left-primary d-flex justify-content-between align-items-center shadow-sm">
+                        <div>
+                            <strong class="text-dark">{{ vehicle.vehicle_no }}</strong><br>
+                            <small class="text-muted">Ins. Expiry: {{ vehicle.insurance_expiry.strftime('%d-%m-%Y') }}</small>
+                        </div>
+                        <span class="badge bg-primary">Ins. Due</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4 border-0">
+                <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list me-2"></i>Recent Trip Activity</h6>
+                    <a href="{{ url_for('main.add_trip') }}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i> New Entry
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Vehicle</th>
+                                    <th>Client</th>
+                                    <th>Net Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_trips %}
+                                    {% for trip in recent_trips %}
+                                    <tr>
+                                        <td>{{ trip.date.strftime('%d-%m-%Y') }}</td>
+                                        <td><span class="fw-bold">{{ trip.vehicle.vehicle_no }}</span></td>
+                                        <td>{{ trip.client_name }}</td>
+                                        <td class="text-success fw-bold">₹{{ "{:,.2f}".format(trip.net_payable) }}</td>
+                                        <td>
+                                            {% if trip.is_paid %}
+                                            <span class="badge rounded-pill bg-success">Paid</span>
+                                            {% else %}
+                                            <span class="badge rounded-pill bg-warning text-dark">Unpaid</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No recent trips recorded.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('main.view_bills') }}" class="btn btn-sm btn-link">View All Records</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .border-left-primary { border-left: 5px solid #4e73df !important; }
+    .border-left-success { border-left: 5px solid #1cc88a !important; }
+    .border-left-info { border-left: 5px solid #36b9cc !important; }
+    .border-left-danger { border-left: 5px solid #e74a3b !important; }
+    .card-header { border-bottom: 1px solid #f1f1f1; }
+    .bg-gray-800 { color: #5a5c69; }
+    .text-gray-300 { color: #dddfeb; }
+</style>
+{% endblock %}
